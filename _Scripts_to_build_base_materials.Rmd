@@ -1,0 +1,71 @@
+---
+title: "Build_report_materials"
+author: "WHMackenzie"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+knitr::opts_chunk$set(echo = TRUE)
+require(tidyverse)
+require(DBI)
+require(data.table)
+require(cluster)
+require(dendextend)
+require(dynamicTreeCut)
+require(gtable)
+require(gtsummary)
+require(colorspace)
+require(openxlsx)
+require(tictoc)
+require(labdsv)
+require(indicspecies)
+require(Polychrome)
+require(ggdendro)
+require(purrr)
+require(ggplotify)
+require(grid)
+require(webshot2)
+set.seed(1279)
+require(knitr)
+require(data.table)
+require(vegan)
+require(tidyverse)
+require(sf)
+require(ggplot2)
+require(ggpubr)
+
+```
+
+## Crop base map to relevant region and save to spatial files
+```{r read in cleaned data and combine, echo=FALSE}
+# provmap <- st_read("D:/OneDrive - Government of BC/CommonTables/BC_AB_US_SHP/BC_Province_Outline_Dissolved.gpkg")
+# polarmap <- st_read("D:/OneDrive - Government of BC/CommonTables/BC_AB_US_SHP/disjunct_base_map2.gpkg")
+# st_crs(polarmap) <- 3347
+NAmap <- st_read("D:/OneDrive - Government of BC/CommonTables/BC_AB_US_SHP/usa_canada_states_simplified.gpkg")
+st_crs(NAmap) <- 3347
+sf::sf_use_s2(FALSE)
+
+NAmap_ll <- st_transform(NAmap, 4326)
+NAmap_ll <- st_make_valid(NAmap_ll)
+
+bbox50 <- st_bbox(c(xmin = -142, xmax = -54,
+                    ymin = 55,  ymax = 90),
+                  crs = 4326)
+
+NAmap_crop <- st_crop(NAmap_ll, bbox50)
+
+sf::sf_use_s2(TRUE)
+NAmap_crop <- st_transform(NAmap_crop, 3347)
+NAmap_crop <- NAmap_crop %>%  dplyr::filter(COUNTRY != "USA")
+
+plot(NAmap_crop)
+st_write(NAmap_crop, "./spatial_files/NAmap_Arctic.gpkg")
+saveRDS(NAmap_crop, "./spatial_files/NAmap_Arctic.rds")
+
+NAmap_Arctic <- readRDS("./spatial_files/NAmap_Arctic.rds")
+
+```
+
+

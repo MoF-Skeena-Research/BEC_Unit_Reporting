@@ -1,0 +1,63 @@
+---
+
+title: "`r params$unit` — Ecosystem Unit Report"
+format:
+  docx:
+    reference-doc: "BEC_Concept_Template.docx"
+params:
+  unit: "Wm01"
+  concept_file: "./report_materials/Wm01/concept_description/Wm01_concept.txt"
+  veg_table_file: "./report_materials/Wm01/vegsum_raw/Wm01_vegsum.xlsx"
+  map_file: "./report_materials/Wm01/distribution_map/Wm01_map.png"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+library(readxl)
+library(knitr)
+library(dplyr)
+library(stringr)
+```
+
+r params$unit
+::: {.banner}
+r params$unit
+:::
+
+Concept & Vegetation Summary
+::: columns
+::: column
+Concept Statement
+
+```{r}
+concept_text <- readLines(params$concept_file, warn = FALSE)
+cat(paste(concept_text, collapse = "\n"))
+```
+
+:::
+::: column
+
+##Vegetation Summary Table
+
+```{r}
+veg <- read_excel(params$veg_table_file)
+knitr::kable(
+  veg,
+  caption = paste("Vegetation Summary for", params$unit),
+  align = "l"
+)
+```
+
+:::
+:::
+## Distribution Map
+```{r}
+knitr::include_graphics(params$map_file)
+```
+
+
+
+
